@@ -1,12 +1,8 @@
-//connection thru flask
+// Connection to Flask
 
-console.log("Haloo toimiiks tää paska")
+console.log("Play page loaded!");
 
-const playButton = document.querySelector("#play");
-
-playButton.addEventListener("click", async function () {
-    console.log("Game started!");
-
+document.addEventListener("DOMContentLoaded", async function () {
 
     try {
         const response = await fetch(
@@ -18,28 +14,10 @@ playButton.addEventListener("click", async function () {
 
         const data = await response.json();
 
-        console.log(data);
+        console.log("Flask response:", data);
 
     } catch (error) {
         console.error("Connection error:", error);
     }
 
 });
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
