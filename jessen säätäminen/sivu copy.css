@@ -27,3 +27,44 @@ h1 {
   width: fit-content;
     
  }
+
+body {
+    font-family: Arial, sans-serif;
+    background: #f20000;
+    color: white;
+    text-align: center;
+    padding: 20px;
+}
+
+h1 {
+    color: gold;
+    font-size: 36px;
+}
+
+#lista {
+    max-width: 450px;
+    margin: 20px auto;
+    padding-left: 35px;
+}
+
+#lista li {
+    background: #444;
+    margin: 10px 0;
+    padding: 15px;
+    border-radius: 10px;
+    text-align: left;
+}
+
+button {
+    background: gold;
+    color: #222;
+    border: none;
+    border-radius: 8px;
+    padding: 12px 22px;
+    font-size: 16px;
+    cursor: pointer;
+}
+
+button:hover {
+    background: orange;
+}
