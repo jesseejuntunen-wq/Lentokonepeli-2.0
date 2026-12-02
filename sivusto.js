@@ -1,22 +1,11 @@
 console.log("Haloo toimiiks tää paska")
 
+const playButton = document.querySelector("#play");
 
+playButton.addEventListener("click", function () {
+    window.location.href = "Aleiky_play_button/play.html";
+});
 
-try {
-    const response = await fetch(
-        "http://127.0.0.1:5000/api/start",
-        {
-            method: "POST"
-        }
-    );
-
-    const data = await response.json();
-
-    console.log(data);
-
-} catch (error) {
-    console.error("Connection error:", error);
-}
 
 //tähän piste paskat jippii
 const scores = [];
