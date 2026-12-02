@@ -1,59 +1,114 @@
-console.log("Haloo toimiiks tää paska");
 
-const scores = JSON.parse(localStorage.getItem("villapaitaScores") || "[]");
+const play = document.querySelector("#play");
+const pisteet = document.querySelector("#pisteet");
 
-const playButton = document.querySelector("#play");
-const pisteetButton = document.querySelector("#pisteet");
+const hae = () => JSON.parse(localStorage.getItem("villapaitaScores") || "[]");
+const tallenna = lista => localStorage.setItem("villapaitaScores", JSON.stringify(lista));
 
 function pelaaPeli() {
-    let pisteet = 450;
-    return pisteet;
+    return 450;
 }
 
-playButton.addEventListener("click", function () {
-    console.log("Game started!");
+// PELAA
+play.onclick = () => {
+    const lista = hae();
+    const tulos = pelaaPeli();
+    const nimi = prompt("Nimesi:")?.trim().slice(0, 20) || "Nimetön";
 
-    const pisteet = pelaaPeli();
-    const syote = prompt("Peli ohi! Nimesi:");
-    const nimi = syote && syote.trim() ? syote.trim() : "Nimetön";
+    lista.push({
+        nimi,
+        pisteet: tulos,
+       
+    });
 
-    scores.push({ pisteet, nimi });
-    localStorage.setItem("villapaitaScores", JSON.stringify(scores));
-});
+    tallenna(lista);
+    alert("Pisteet tallennettu!");
+};
 
-pisteetButton.addEventListener("click", function () {
-    const ikkuna = window.open("", "Scoreboard", "width=420,height=450");
-    if (!ikkuna) {
-        alert("Selain esti ikkunan avaamisen");
-        return;
-    }
+// SCOREBOARD
+pisteet.onclick = () => {
+    const lista = hae().sort((a, b) => b.pisteet - a.pisteet);
+    const top = lista.slice(0, 10);
+    const ennatys = lista[0]?.pisteet || 0;
 
-    const jarjestetty = [...scores]
-        .sort((a, b) => b.pisteet - a.pisteet)
-        .slice(0, 10);
+    const turvallinen = s => String(s ?? "").replace(/[&<>"']/g, c =>
+        ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])
+    );
 
-    const rivit = jarjestetty.length
-        ? jarjestetty.map((t, i) => `<li> ${t.nimi} - ${t.pisteet}</li>`).join("")
-        : "<li>Ei vielä tuloksia</li>";
+    const ikkuna = window.open("", "Scoreboard", "width=750,height=850");
+    if (!ikkuna) return alert("Selain esti ikkunan avaamisen!");
 
-    ikkuna.document.open();
     ikkuna.document.write(`
         <!DOCTYPE html>
         <html lang="fi">
         <head>
             <meta charset="UTF-8">
             <title>Scoreboard</title>
-            <style>
-                body { font-family: Arial, sans-serif; padding: 20px; }
-                ol { padding-left: 20px; }
-                li { margin-bottom: 6px; }
-            </style>
+            <link rel="stylesheet" href="${new URL("sivu%20copy.css", location.href).href}">
         </head>
-        <body>
-            <h2>Jessen vitun hieno scoreboard</h2>
-            <ol>${rivit}</ol>
+
+        <body class="scoreboard">
+
+            <h1> JESSEN VITUN HIENO SCOREBOARD</h1>
+
+            <div class="tilastot">
+                <div class="kortti">
+                    Pelit
+                    <h2>${lista.length}</h2>
+                </div>
+
+                <div class="kortti">
+                    Ennätys
+                    <h2>${ennatys}</h2>
+                </div>
+            </div>
+
+            <h2> TOP 3</h2>
+
+            <div class="podium">
+                ${top.slice(0, 3).map((t, i) => `
+                    <div class="kortti ${["ykkonen","kakkonen","kolmonen"][i]}">
+                        <h1>${["🥇","🥈","🥉"][i]}</h1>
+                        ${turvallinen(t.nimi)}
+                        <h3>${t.pisteet} P</h3>
+                    </div>
+                `).join("") || "Ei vielä tuloksia!"}
+            </div>
+
+            <h2> TOP 10</h2>
+
+            <table>
+                <tr>
+                    <th>Sija</th>
+                    <th>Nimi</th>
+                    <th>Pisteet</th>
+                    
+                </tr>
+
+                ${top.map((t, i) => `
+                    <tr>
+                        <td>${i + 1}.</td>
+                        <td>${turvallinen(t.nimi)}</td>
+                        <td>${t.pisteet}</td>
+                        
+                    </tr>
+                `).join("")}
+            </table>
+
+            <button id="tyhjenna">Tyhjennä scoreboard</button>
+
+            <script>
+                document.querySelector("#tyhjenna").onclick = () => {
+                    if (confirm("Poistetaanko kaikki pisteet?")) {
+                        localStorage.removeItem("villapaitaScores");
+                        location.reload();
+                    }
+                };
+            <\/script>
+
         </body>
         </html>
     `);
+
     ikkuna.document.close();
-});
+};
