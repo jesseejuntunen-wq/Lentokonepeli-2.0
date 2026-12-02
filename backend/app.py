@@ -16,7 +16,7 @@ def get_connection():
         port=3306,
         database="flight_game",
         user="root",
-        password="Aventura050505"
+        password="******"
     )
 
 
