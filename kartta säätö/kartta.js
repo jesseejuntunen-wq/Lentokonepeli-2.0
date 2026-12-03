@@ -3,7 +3,22 @@ let markersLayer = null;
 
 function initMap() {
   if (map || typeof L === "undefined") return;
-  map = L.map("map").setView([60.17, 24.94], 4);
+  const bounds = L.latLngBounds([-85, -180], [85, 180]);
+  map = L.map("map", {
+  center: [20, 0],
+  zoom: 2,
+  minZoom: 2.5,
+  maxBounds: bounds,
+  maxBoundsViscosity: 1.0,
+  dragging: false,
+  scrollWheelZoom: false,
+  doubleClickZoom: false,
+  touchZoom: false,
+  boxZoom: false,
+  keyboard: false,
+  zoomControl: false,
+  });
+  
   L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
     attribution: "&copy; OpenStreetMap contributors",
   }).addTo(map);
