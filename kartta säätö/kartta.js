@@ -3,9 +3,25 @@ let markersLayer = null;
 
 function initMap() {
   if (map || typeof L === "undefined") return;
-  map = L.map("map").setView([60.17, 24.94], 4);
-  L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
-    attribution: "&copy; OpenStreetMap contributors",
+  const bounds = L.latLngBounds([-85, -180], [85, 180]);
+  map = L.map("map", {
+  center: [20, 0],
+  zoom: 2,
+  minZoom: 2.5,
+  maxBounds: bounds,
+  maxBoundsViscosity: 1.0,
+  dragging: false,
+  scrollWheelZoom: false,
+  doubleClickZoom: false,
+  touchZoom: false,
+  boxZoom: false,
+  keyboard: false,
+  zoomControl: false,
+  });
+  
+  L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}", {
+    attribution: "Tiles &copy; Esri",
+    noWrap: true,
   }).addTo(map);
   markersLayer = L.layerGroup().addTo(map);
 }
