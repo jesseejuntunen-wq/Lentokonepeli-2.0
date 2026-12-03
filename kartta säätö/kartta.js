@@ -19,8 +19,9 @@ function initMap() {
   zoomControl: false,
   });
   
-  L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
-    attribution: "&copy; OpenStreetMap contributors",
+  L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}", {
+    attribution: "Tiles &copy; Esri",
+    noWrap: true,
   }).addTo(map);
   markersLayer = L.layerGroup().addTo(map);
 }
