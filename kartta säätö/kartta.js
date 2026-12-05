@@ -197,7 +197,7 @@ function drawFlightRoute(start, destination) {
   map.flyToBounds(bounds, {
     padding: [80, 80],
     duration: 1.5,
-    maxZoom: 4,
+    maxZoom: 2.75,
   });
 
   planeMarker = L.marker(startPoint, {
