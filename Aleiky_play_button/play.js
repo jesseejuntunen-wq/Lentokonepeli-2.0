@@ -162,7 +162,9 @@ document.addEventListener("DOMContentLoaded", function () {
 
                 return;
             }
-
+            if (typeof drawTurnMarkers === "function") {
+                drawTurnMarkers(currentAirport, data.choices);
+            }
             let choicesHTML = `
                 <h2>Choose your next destination</h2>
                 ${getDaysMessage()}

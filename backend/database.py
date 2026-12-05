@@ -11,7 +11,7 @@ class AirportDatabase:
             port=3306,
             database="flight_game",
             user="root",
-            password="****"
+            password="301105"
         )
 
     def get_random_start_airport(self, continent):

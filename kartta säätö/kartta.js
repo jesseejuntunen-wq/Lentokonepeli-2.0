@@ -1,6 +1,7 @@
 let map = null;
 let markersLayer = null;
 let flightRouteLayer = null;
+let optionsLayer = null;
 let planeMarker = null;
 let animationId = null;
 
@@ -10,7 +11,8 @@ function initMap() {
   map = L.map("map", {
     center: [20, 0],
     zoom: 2,
-    minZoom: 2.5,
+    minZoom: 1,
+    zoomSnap: 0.1,
     maxBounds: bounds,
     maxBoundsViscosity: 1.0,
     dragging: false,
@@ -22,10 +24,13 @@ function initMap() {
     zoomControl: false,
   });
 
-  L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}", {
-    attribution: "Tiles &copy; Esri",
-    noWrap: true,
-  }).addTo(map);
+  L.tileLayer(
+    "https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}",
+    {
+      attribution: "Tiles &copy; Esri",
+      noWrap: true,
+    }
+  ).addTo(map);
 
   setTimeout(() => {
     map.invalidateSize();
@@ -33,8 +38,16 @@ function initMap() {
 
   markersLayer = L.layerGroup().addTo(map);
   flightRouteLayer = L.layerGroup().addTo(map);
+  optionsLayer = L.layerGroup().addTo(map);
 }
 
+function getLatLng(point) {
+  if (!point) return null;
+  const lat = Number(point.latitude_deg ?? point.latitude ?? point.lat);
+  const lon = Number(point.longitude_deg ?? point.longitude ?? point.lon);
+  if (Number.isNaN(lat) || Number.isNaN(lon)) return null;
+  return [lat, lon];
+}
 
 function drawPoints(points) {
   initMap();
@@ -42,17 +55,90 @@ function drawPoints(points) {
   markersLayer.clearLayers();
 
   points.forEach((p) => {
-    const lat = Number(p.latitude_deg);
-    const lon = Number(p.longitude_deg);
-    if (Number.isNaN(lat) || Number.isNaN(lon)) return;
+    const coords = getLatLng(p);
+    if (!coords) return;
 
-    L.circleMarker([lat, lon], { radius: 5 })
-      .bindPopup(`${p.name ?? ""} (${p.country_name ?? ""})`)
+    L.circleMarker(coords, { radius: 5 })
+      .bindPopup(`${p.name ?? p.airport ?? ""} (${p.country_name ?? p.country ?? ""})`)
       .addTo(markersLayer);
   });
 }
 
-// Added this function to draw a line from current airport to destination
+function drawTurnMarkers(currentLocation, destinations = []) {
+  initMap();
+  if (!map) return;
+
+  if (!optionsLayer) {
+    optionsLayer = L.layerGroup().addTo(map);
+  }
+  optionsLayer.clearLayers();
+
+  const startLatLng = getLatLng(currentLocation);
+  if (startLatLng) {
+    L.circleMarker(startLatLng, {
+      radius: 8,
+      color: "#111827",
+      weight: 2,
+      fillColor: "#22c55e",
+      fillOpacity: 0.95,
+    })
+      .bindTooltip("Nykyinen sijainti", { permanent: false })
+      .addTo(optionsLayer);
+  }
+
+  destinations.forEach((dest, index) => {
+    const destLatLng = getLatLng(dest);
+    if (!destLatLng) return;
+
+    const label = `${index + 1}`;
+    const markerIcon = L.divIcon({
+      className: "",
+      html: `<div style="
+        width: 24px;
+        height: 24px;
+        border-radius: 50%;
+        background: #ef4444;
+        color: #ffffff;
+        border: 2px solid #ffffff;
+        font-size: 12px;
+        font-weight: 700;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        box-shadow: 0 2px 6px rgba(0,0,0,0.35);
+      ">${label}</div>`,
+      iconSize: [24, 24],
+      iconAnchor: [12, 12],
+    });
+
+    L.marker(destLatLng, { icon: markerIcon })
+      .bindPopup(`Destination ${label}: ${dest.airport ?? dest.name ?? ""}`)
+      .addTo(optionsLayer);
+  });
+}
+
+async function updateMapTurnMarkers(currentLocation, gameId) {
+  if (!gameId) return;
+
+  try {
+    const res = await fetch("/api/choices", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ game_id: gameId }),
+    });
+
+    if (!res.ok) {
+      console.error("Virhe /api/choices-pyynnössä:", res.status);
+      return;
+    }
+
+    const data = await res.json();
+    const choices = Array.isArray(data.choices) ? data.choices : [];
+    drawTurnMarkers(currentLocation, choices);
+  } catch (err) {
+    console.error("Kohteiden haku epäonnistui:", err);
+  }
+}
 
 function resetFlightMap() {
   if (animationId !== null) {
@@ -70,7 +156,6 @@ function resetFlightMap() {
   }
 }
 
-
 function drawFlightRoute(start, destination) {
   initMap();
 
@@ -87,31 +172,24 @@ function drawFlightRoute(start, destination) {
     planeMarker = null;
   }
 
-  const startPoint = [
-    Number(start.latitude),
-    Number(start.longitude)
-  ];
-
-  const endPoint = [
-    Number(destination.latitude),
-    Number(destination.longitude)
-  ];
+  const startPoint = getLatLng(start);
+  const endPoint = getLatLng(destination);
+  if (!startPoint || !endPoint) return;
 
   L.polyline([startPoint, endPoint], {
     color: "blue",
-    weight: 3
+    weight: 3,
   }).addTo(flightRouteLayer);
-
 
   const planeIcon = L.divIcon({
     html: `<div id="flight-plane" style="
-    font-size: 38px;
-    line-height: 40px;
-    transform: rotate(-90deg);
-  ">✈</div>`,
+      font-size: 38px;
+      line-height: 40px;
+      transform: rotate(-90deg);
+    ">✈</div>`,
     className: "",
     iconSize: [45, 45],
-    iconAnchor: [22, 22]
+    iconAnchor: [22, 22],
   });
 
   const bounds = L.latLngBounds([startPoint, endPoint]);
@@ -119,29 +197,21 @@ function drawFlightRoute(start, destination) {
   map.flyToBounds(bounds, {
     padding: [80, 80],
     duration: 1.5,
-    maxZoom: 4
+    maxZoom: 4,
   });
 
   planeMarker = L.marker(startPoint, {
-    icon: planeIcon
+    icon: planeIcon,
   }).addTo(map);
 
   const duration = 1600;
   const startTime = performance.now();
 
   function animatePlane(currentTime) {
-    const progress = Math.min(
-      (currentTime - startTime) / duration,
-      1
-    );
+    const progress = Math.min((currentTime - startTime) / duration, 1);
 
-    const lat =
-      startPoint[0] +
-      (endPoint[0] - startPoint[0]) * progress;
-
-    const lon =
-      startPoint[1] +
-      (endPoint[1] - startPoint[1]) * progress;
+    const lat = startPoint[0] + (endPoint[0] - startPoint[0]) * progress;
+    const lon = startPoint[1] + (endPoint[1] - startPoint[1]) * progress;
 
     if (!planeMarker) return;
 
@@ -150,16 +220,14 @@ function drawFlightRoute(start, destination) {
     const startPixel = map.latLngToLayerPoint(startPoint);
     const endPixel = map.latLngToLayerPoint(endPoint);
 
-    const angle = Math.atan2(
-      endPixel.y - startPixel.y,
-      endPixel.x - startPixel.x
-    ) * 180 / Math.PI;
+    const angle =
+      (Math.atan2(endPixel.y - startPixel.y, endPixel.x - startPixel.x) * 180) /
+      Math.PI;
 
     const planeElement = planeMarker.getElement();
 
-    if (planeElement) {
-      planeElement.firstElementChild.style.transform =
-        `rotate(${angle}deg)`;
+    if (planeElement && planeElement.firstElementChild) {
+      planeElement.firstElementChild.style.transform = `rotate(${angle}deg)`;
     }
 
     if (progress < 1) {
@@ -174,8 +242,6 @@ function drawFlightRoute(start, destination) {
   map.invalidateSize();
 }
 
-// end here
-
 document.addEventListener("DOMContentLoaded", () => {
   initMap();
 
@@ -189,7 +255,14 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     try {
-      const res = await fetch("/api/start", { method: "POST" });
+      const continentSelect = document.getElementById("continent");
+      const continent = continentSelect?.value || "EU";
+
+      const res = await fetch("/api/start", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ continent }),
+      });
       if (!res.ok) {
         console.error("Virhe /api/start-pyynnössä:", res.status);
         return;
@@ -197,9 +270,23 @@ document.addEventListener("DOMContentLoaded", () => {
       const data = await res.json();
       const points = Array.isArray(data) ? data : (data.points ?? []);
       drawPoints(points);
+      await updateMapTurnMarkers(
+        {
+          airport: data.airport,
+          latitude: data.latitude,
+          longitude: data.longitude,
+        },
+        data.game_id
+      );
+      const currentLocation = {
+        airport: data.airport,
+        latitude: data.latitude,
+        longitude: data.longitude,
+      };
 
-
-
+      if (data.game_id) {
+        await updateMapTurnMarkers(currentLocation, data.game_id);
+      }
     } catch (err) {
       console.error("Fetch epäonnistui:", err);
     }
