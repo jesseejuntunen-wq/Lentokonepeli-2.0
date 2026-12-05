@@ -1,24 +1,51 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="fi">
 
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link rel="stylesheet" href="sivu.css">
-    <title>Document</title>
+    <title>Villapaita peli</title>
 </head>
 
 <body>
+
     <h1>Villapaita peli</h1>
+
     <div class="menu_laatikko">
         <div class="napit">
             <button id="play" type="button">Play</button>
             <button id="pisteet" type="button">Jessen vitun hieno scoreboard</button>
-            <button id="asetukset" type="button">Settings</button>
+            <button id="ohjeet" type="button">Ohjeet</button>
         </div>
     </div>
 
-    <script src="sivusto.js"></script>
-</body>
+    <!-- GAME INSTRUCTIONS -->
+    <div id="ohjeet_laatikko" style="display: none;">
 
-</html>
+        <h2>GAME INSTRUCTIONS</h2>
+
+        <p>The goal is to travel from one airport to another
+        and collect as many points as possible.</p>
+
+        <p>At the beginning of the game, you have 30 days.</p>
+
+        <h3>Each round, you will be given three airports:</h3>
+
+        <p>1 = Nearby airport (-1 day)</p>
+        <p>2 = Farther airport (-2 days)</p>
+        <p>3 = Very far away airport (-3 days)</p>
+
+        <p>After landing, a positive or negative event may occur.</p>
+
+        <p>These events will affect your points.</p>
+
+        <p>The game ends when all 30 days have been used.</p>
+
+        <h3>Try to get as many points as possible!</h3>
+
+        <button id="sulje_ohjeet" type="button">Takaisin</button>
+
+    </div>
+
+    <script src="sivusto.js"></script>
