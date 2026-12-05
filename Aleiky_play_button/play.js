@@ -1,4 +1,3 @@
-
 console.log("Play page loaded!");
 
 document.addEventListener("DOMContentLoaded", function () {
@@ -6,10 +5,336 @@ document.addEventListener("DOMContentLoaded", function () {
     const buttons = document.querySelectorAll(".continent-btn");
     const gameInfo = document.querySelector("#game-info");
     const continentSelection = document.querySelector("#continent-selection");
+    const mainMenu = document.querySelector("#main-menu");
+
+    let gameId = localStorage.getItem("game_id");
 
     let currentAirport = null;
     let days = 30;
     let score = 0;
+
+
+    function getDaysMessage() {
+
+        if (days >= 3) {
+            return `
+                <p>
+                    You can choose destinations requiring
+                    1, 2 or 3 days.
+                </p>
+            `;
+        }
+
+        else if (days === 2) {
+            return `
+                <p style="color: #F54927;">
+                    Attention! You have only 2 days remaining.
+                    You can choose destinations requiring
+                    1 or 2 days.
+                </p>
+            `;
+        }
+
+        else if (days === 1) {
+            return `
+                <p style="color: red;">
+                    Last day! You can only choose
+                    destinations requiring 1 day.
+                </p>
+            `;
+        }
+
+        else {
+            return `
+                <p>Game over! No days remaining.</p>
+            `;
+        }
+    }
+
+
+    function showGameState() {
+
+        mainMenu.style.display = "none";
+        continentSelection.style.display = "none";
+
+        gameInfo.innerHTML = `
+            <h2>Game resumed!</h2>
+            <p>Airport: ${currentAirport.airport}</p>
+            <p>Country: ${currentAirport.country}</p>
+            <p>Days remaining: ${days}</p>
+            <p>Score: ${score}</p>
+        `;
+    }
+
+
+    async function resumeGame() {
+
+        if (!gameId) {
+            return;
+        }
+
+        try {
+
+            const response = await fetch(
+                "http://127.0.0.1:5000/api/resume",
+                {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+                    body: JSON.stringify({
+                        game_id: gameId
+                    })
+                }
+            );
+
+            const data = await response.json();
+
+            if (data.status !== "success") {
+
+                localStorage.removeItem("game_id");
+                gameId = null;
+
+                gameInfo.innerHTML = `
+                    <p>${data.message}</p>
+                `;
+
+                return;
+            }
+
+            currentAirport = {
+                airport: data.airport,
+                country: data.country,
+                latitude: data.latitude,
+                longitude: data.longitude
+            };
+
+            days = data.days;
+            score = data.score;
+
+            showGameState();
+
+            await loadChoices();
+
+        } catch (error) {
+
+            console.error("Error resuming game:", error);
+
+            gameInfo.innerHTML = `
+                <p>Could not recover the saved game.</p>
+                <p>Please check if the Flask server is running.</p>
+            `;
+        }
+    }
+
+
+    async function loadChoices() {
+
+        try {
+
+            const response = await fetch(
+                "http://127.0.0.1:5000/api/choices",
+                {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+                    body: JSON.stringify({
+                        game_id: gameId
+                    })
+                }
+            );
+
+            const data = await response.json();
+
+            if (data.status !== "success") {
+
+                gameInfo.innerHTML += `
+                    <p>${data.message}</p>
+                `;
+
+                return;
+            }
+
+            let choicesHTML = `
+                <h2>Choose your next destination</h2>
+                ${getDaysMessage()}
+            `;
+
+            data.choices.forEach(function (choice, index) {
+
+                choicesHTML += `
+                    <button class="airport-choice" data-index="${index}">
+                        <h3>✈️ Destination ${index + 1}</h3>
+                        <p>Airport: ${choice.airport}</p>
+                        <p>Country: ${choice.country}</p>
+                        <p>Distance: ${choice.distance} km</p>
+                        <p>Days: -${choice.days}</p>
+                    </button>
+                `;
+
+            });
+
+            choicesHTML += `
+                <div class="game-controls">
+                    <button id="quit-game-btn">QUIT GAME</button>
+                </div>
+            `;
+
+            gameInfo.innerHTML += choicesHTML;
+
+            const airportButtons = document.querySelectorAll(".airport-choice");
+
+            airportButtons.forEach(function (airportButton) {
+
+                airportButton.addEventListener("click", async function () {
+
+                    const index = airportButton.dataset.index;
+                    const selectedAirport = data.choices[index];
+
+                    await travel(selectedAirport);
+
+                });
+
+            });
+
+            const quitGameBtn = document.getElementById("quit-game-btn");
+
+            quitGameBtn.addEventListener("click", function () {
+
+                const confirmationHTML = `
+                    <div id="quit-confirmation">
+                        <h2>Do you want to quit the game?</h2>
+                        <p>Your progress will be saved.</p>
+
+                        <button id="confirm-quit-btn">QUIT GAME</button>
+                        <button id="continue-playing-btn">CONTINUE PLAYING</button>
+                    </div>
+                `;
+
+                gameInfo.insertAdjacentHTML("beforeend", confirmationHTML);
+
+                document.getElementById("confirm-quit-btn").addEventListener("click", function () {
+
+                    window.location.href = "../sivisto.html";
+
+                });
+
+                document.getElementById("continue-playing-btn").addEventListener("click", function () {
+
+                    document.getElementById("quit-confirmation").remove();
+
+                });
+
+            });
+
+        } catch (error) {
+
+            console.error("Error loading choices:", error);
+
+            gameInfo.innerHTML += `
+                <p>Could not load destination choices.</p>
+            `;
+        }
+    }
+
+
+    async function travel(destination) {
+
+        try {
+
+            const response = await fetch(
+                "http://127.0.0.1:5000/api/travel",
+                {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+                    body: JSON.stringify({
+                        game_id: gameId,
+                        destination: destination
+                    })
+                }
+            );
+
+            const data = await response.json();
+
+            if (data.status !== "success") {
+
+                gameInfo.innerHTML = `
+                    <p>${data.message}</p>
+                `;
+
+                return;
+            }
+
+            currentAirport = {
+                airport: data.airport,
+                country: data.country,
+                latitude: data.latitude,
+                longitude: data.longitude
+            };
+
+            days = data.days;
+            score = data.score;
+
+            let eventHTML = "";
+
+            if (data.event) {
+
+                const eventColor =
+                    data.event.type === "positive" ? "green" : "red";
+
+                eventHTML = `
+                    <h3>Event: ${data.event.name}</h3>
+                    <p style="color: ${eventColor}">
+                        ${data.event.type === "positive"
+                        ? "Positive event"
+                        : "Negative event"
+                    }
+                    </p>
+                    <p>Points change: ${data.event.score_change}</p>
+                `;
+
+            } else {
+
+                eventHTML = "<p>No event occurred.</p>";
+            }
+
+            gameInfo.innerHTML = `
+                <h2>You have arrived!</h2>
+                <p>Airport: ${currentAirport.airport}</p>
+                <p>Country: ${currentAirport.country}</p>
+                <p>Days remaining: ${days}</p>
+                <p>Score: ${score}</p>
+                ${eventHTML}
+            `;
+
+            if (days <= 0) {
+
+                gameInfo.innerHTML += `
+                    <h2>😭 You Have Run Out of Days!</h2>
+                    <p>Final score: ${score}</p>
+                `;
+
+                localStorage.removeItem("game_id");
+                gameId = null;
+
+                return;
+            }
+
+            await loadChoices();
+
+        } catch (error) {
+
+            console.error("Travel error:", error);
+
+            gameInfo.innerHTML = `
+                <p>Could not complete the journey.</p>
+            `;
+        }
+    }
+
 
     buttons.forEach(function (button) {
 
@@ -18,7 +343,7 @@ document.addEventListener("DOMContentLoaded", function () {
             const continent = button.dataset.continent;
 
             try {
-                // Start game
+
                 const response = await fetch(
                     "http://127.0.0.1:5000/api/start",
                     {
@@ -34,113 +359,54 @@ document.addEventListener("DOMContentLoaded", function () {
 
                 const data = await response.json();
 
-                if (data.status === "success") {
+                if (data.status !== "success") {
 
-                    currentAirport = {
-                        airport: data.airport,
-                        country: data.country,
-                        latitude: data.latitude,
-                        longitude: data.longitude
-                    };
-
-                    days = data.days;
-                    score = data.score;
-
-                    continentSelection.style.display = "none";
-
-                    gameInfo.innerHTML = `
-                        <h2>Game started!</h2>
-                        <p>Continent: ${data.continent}</p>
-                        <p>Starting airport: ${data.airport}</p>
-                        <p>Country: ${data.country}</p>
-                        <p>Days: ${data.days}</p>
-                        <p>Score: ${data.score}</p>
-                        <h2>Choose your next destination</h2>
-                        <p>Loading airports...</p>
-                    `;
-
-                    // Get destination airports
-                    const choicesResponse = await fetch(
-                        "http://127.0.0.1:5000/api/choices",
-                        {
-                            method: "POST",
-                            headers: {
-                                "Content-Type": "application/json"
-                            },
-                            body: JSON.stringify({
-                                latitude: data.latitude,
-                                longitude: data.longitude
-                            })
-                        }
-                    );
-
-                    const choicesData = await choicesResponse.json();
-
-                    if (choicesData.status === "success") {
-
-                        let choicesHTML = "<h2>Choose your next destination</h2>";
-
-                        choicesData.choices.forEach(function (choice, index) {
-
-                            choicesHTML += `
-                                <button class="airport-choice" data-index="${index}">
-                                    <h3>Option ${index + 1}</h3>
-                                    <p>Airport: ${choice.airport}</p>
-                                    <p>Country: ${choice.country}</p>
-                                    <p>Distance: ${choice.distance} km</p>
-                                    <p>Days: -${choice.days}</p>
-                                </button>
-                            `;
-
-                        });
-
-                        gameInfo.innerHTML += choicesHTML;
-
-                        const airportButtons = document.querySelectorAll(".airport-choice");
-
-                        airportButtons.forEach(function (airportButton) {
-
-                            airportButton.addEventListener("click", async function () {
-
-                                const index = airportButton.dataset.index;
-                                const selectedAirport = choicesData.choices[index];
-
-                                // Update current airport
-                                currentAirport = selectedAirport;
-
-                                // Deduct travel days
-                                days = days - selectedAirport.days;
-
-                                // Show updated game information
-                                gameInfo.innerHTML = `
-                                <h2>You have arrived!</h2>
-                                 <p>Airport: ${currentAirport.airport}</p>
-                                 <p>Country: ${currentAirport.country}</p>
-                                 <p>Days remaining: ${days}</p>
-                                 <p>Score: ${score}</p>
-                               `;
-
-                            });
-
-                        });
-
-                    } else {
-                        gameInfo.innerHTML += `
-                            <p>${choicesData.message}</p>
-                        `;
-                    }
-
-                } else {
                     gameInfo.textContent = data.message;
+                    return;
                 }
 
+                gameId = data.game_id;
+
+                localStorage.setItem("game_id", gameId);
+
+                currentAirport = {
+                    airport: data.airport,
+                    country: data.country,
+                    latitude: data.latitude,
+                    longitude: data.longitude
+                };
+
+                days = data.days;
+                score = data.score;
+
+                mainMenu.style.display = "none";
+                continentSelection.style.display = "none";
+
+                gameInfo.innerHTML = `
+                    <h2>Game started!</h2>
+                    <p>Continent: ${data.continent}</p>
+                    <p>Starting airport: ${data.airport}</p>
+                    <p>Country: ${data.country}</p>
+                    <p>Days: ${days}</p>
+                    <p>Score: ${score}</p>
+                `;
+
+                await loadChoices();
+
             } catch (error) {
+
                 console.error("Connection error:", error);
-                gameInfo.textContent = "Could not connect to the game server.";
+
+                gameInfo.textContent = `
+                    Could not connect to the game server.
+                `;
             }
 
         });
 
     });
+
+
+    resumeGame();
 
 });
