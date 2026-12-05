@@ -1,163 +1,274 @@
 
+import uuid
+
 from flask import Flask, jsonify, request
 from flask_cors import CORS
-import mysql.connector
-import random
-from geopy.distance import geodesic
+
+from game import Game
+from airport import Airport
 
 
-app = Flask(__name__)
-CORS(app)
+class GameAPI:
 
-# SQL connection
+    def __init__(self):
 
+        self.app = Flask(__name__)
+        CORS(self.app)
 
-def get_connection():
-    return mysql.connector.connect(
-        host="127.0.0.1",
-        port=3306,
-        database="flight_game",
-        user="root",
-        password="0000"
-    )
+        self.games = {}
 
+        self.app.route(
+            "/api/start",
+            methods=["POST"]
+        )(self.start_game)
 
-@app.route("/api/start", methods=["POST"])
-def start_game():
+        self.app.route(
+            "/api/choices",
+            methods=["POST"]
+        )(self.get_choices)
 
-    data = request.get_json()
+        self.app.route(
+            "/api/travel",
+            methods=["POST"]
+        )(self.travel)
 
-    continent = data.get("continent")
+        self.app.route(
+            "/api/resume",
+            methods=["POST"]
+        )(self.resume_game)
 
-    valid_continents = ["EU", "NA", "SA", "AS", "AF"]
+    def load_game(self, game_id):
 
-    if continent not in valid_continents:
+        game = self.games.get(game_id)
+
+        if game is not None:
+            return game
+
+        database = Game().database
+        saved_game = database.get_game(game_id)
+
+        if saved_game is None:
+            return None
+
+        game = Game()
+
+        game.game_id = saved_game["game_id"]
+        game.continent = saved_game["continent"]
+
+        game.current_airport = Airport(
+            saved_game["current_airport"],
+            saved_game["current_country"],
+            saved_game["latitude"],
+            saved_game["longitude"]
+        )
+
+        game.days = saved_game["days"]
+        game.score = saved_game["score"]
+
+        self.games[game_id] = game
+
+        return game
+
+    def resume_game(self):
+
+        data = request.get_json() or {}
+        game_id = data.get("game_id")
+
+        if not game_id:
+            return jsonify({
+                "status": "error",
+                "message": "Missing game ID"
+            }), 400
+
+        game = self.load_game(game_id)
+
+        if game is None:
+            return jsonify({
+                "status": "error",
+                "message": "Saved game not found"
+            }), 404
+
+        airport = game.current_airport
+
         return jsonify({
-            "status": "error",
-            "message": "Invalid continent"
-        }), 400
-
-    connection = get_connection()
-    cursor = connection.cursor()
-
-    sql = """
-        SELECT airport.name, country.name,
-       airport.latitude_deg, airport.longitude_deg
-        FROM airport
-        JOIN country
-        ON airport.iso_country = country.iso_country
-        WHERE country.continent = %s
-        AND airport.latitude_deg IS NOT NULL
-        AND airport.longitude_deg IS NOT NULL
-        ORDER BY RAND()
-        LIMIT 1
-    """
-
-    cursor.execute(sql, (continent,))
-    airport = cursor.fetchone()
-
-    cursor.close()
-    connection.close()
-
-    if airport is None:
-        return jsonify({
-            "status": "error",
-            "message": "No airport found"
-        }), 404
-
-    return jsonify({
-        "status": "success",
-        "continent": continent,
-        "airport": airport[0],
-        "country": airport[1],
-        "latitude": airport[2],
-        "longitude": airport[3],
-        "days": 30,
-        "score": 0
-    })
-
-
-@app.route("/api/choices", methods=["POST"])
-def get_choices():
-
-    data = request.get_json()
-
-    latitude = data.get("latitude")
-    longitude = data.get("longitude")
-
-    connection = get_connection()
-    cursor = connection.cursor()
-
-    sql = """
-        SELECT airport.name, country.name,
-               airport.latitude_deg, airport.longitude_deg
-        FROM airport
-        JOIN country
-        ON airport.iso_country = country.iso_country
-        WHERE airport.latitude_deg IS NOT NULL
-        AND airport.longitude_deg IS NOT NULL
-        ORDER BY RAND()
-        LIMIT 500
-    """
-
-    cursor.execute(sql)
-    airports = cursor.fetchall()
-
-    cursor.close()
-    connection.close()
-
-    short_distance = []
-    medium_distance = []
-    long_distance = []
-
-    for airport in airports:
-
-        airport_latitude = airport[2]
-        airport_longitude = airport[3]
-
-        distance = geodesic(
-            (latitude, longitude),
-            (airport_latitude, airport_longitude)
-        ).km
-
-        if 100 <= distance <= 1000:
-            short_distance.append((airport, distance))
-
-        elif 1000 < distance <= 3000:
-            medium_distance.append((airport, distance))
-
-        elif 3000 < distance <= 6000:
-            long_distance.append((airport, distance))
-
-    if not short_distance or not medium_distance or not long_distance:
-        return jsonify({
-            "status": "error",
-            "message": "Not enough airports in distance ranges"
-        }), 404
-
-    selected_airports = [
-        random.choice(short_distance),
-        random.choice(medium_distance),
-        random.choice(long_distance)
-    ]
-
-    choices = []
-
-    for airport, distance in selected_airports:
-        choices.append({
-            "airport": airport[0],
-            "country": airport[1],
-            "latitude": airport[2],
-            "longitude": airport[3],
-            "distance": round(distance),
-            "days": 1 if distance <= 1000 else 2 if distance <= 3000 else 3
+            "status": "success",
+            "game_id": game.game_id,
+            "continent": game.continent,
+            "airport": airport.name,
+            "country": airport.country,
+            "latitude": airport.latitude,
+            "longitude": airport.longitude,
+            "days": game.days,
+            "score": game.score
         })
 
-    return jsonify({
-        "status": "success",
-        "choices": choices
-    })
+    def start_game(self):
+
+        data = request.get_json() or {}
+        continent = data.get("continent")
+
+        valid_continents = ["EU", "NA", "SA", "AS", "AF"]
+
+        if continent not in valid_continents:
+            return jsonify({
+                "status": "error",
+                "message": "Invalid continent"
+            }), 400
+
+        game_id = str(uuid.uuid4())
+
+        game = Game()
+        airport = game.start_game(continent, game_id)
+
+        if airport is None:
+            return jsonify({
+                "status": "error",
+                "message": "No airport found"
+            }), 404
+
+        game.database.save_game(
+            game_id,
+            continent,
+            airport,
+            game.days,
+            game.score
+        )
+
+        self.games[game_id] = game
+
+        return jsonify({
+            "status": "success",
+            "game_id": game_id,
+            "continent": continent,
+            "airport": airport.name,
+            "country": airport.country,
+            "latitude": airport.latitude,
+            "longitude": airport.longitude,
+            "days": game.days,
+            "score": game.score
+        })
+
+    def get_choices(self):
+
+        data = request.get_json() or {}
+        game_id = data.get("game_id")
+
+        if game_id:
+            game = self.load_game(game_id)
+
+            if game is None:
+                return jsonify({
+                    "status": "error",
+                    "message": "Game not found"
+                }), 404
+
+        else:
+
+            latitude = data.get("latitude")
+            longitude = data.get("longitude")
+
+            if latitude is None or longitude is None:
+                return jsonify({
+                    "status": "error",
+                    "message": "Missing coordinates"
+                }), 400
+
+            game = Game()
+
+            game.current_airport = Airport(
+                "Current Airport",
+                "Current Country",
+                latitude,
+                longitude
+            )
+
+        choices = game.get_destination_choices()
+
+        if choices is None:
+            return jsonify({
+                "status": "error",
+                "message": "Not enough airports in distance ranges"
+            }), 404
+
+        response_choices = []
+
+        for choice in choices:
+
+            airport = choice["airport"]
+
+            response_choices.append({
+                "airport": airport.name,
+                "country": airport.country,
+                "latitude": airport.latitude,
+                "longitude": airport.longitude,
+                "distance": choice["distance"],
+                "days": choice["days"]
+            })
+
+        return jsonify({
+            "status": "success",
+            "choices": response_choices
+        })
+
+    def travel(self):
+
+        data = request.get_json() or {}
+
+        game_id = data.get("game_id")
+        game = self.load_game(game_id)
+
+        if game is None:
+            return jsonify({
+                "status": "error",
+                "message": "Game not found"
+            }), 404
+
+        destination_data = data.get("destination")
+
+        if not destination_data:
+            return jsonify({
+                "status": "error",
+                "message": "Missing destination"
+            }), 400
+
+        required_fields = [
+            "airport", "country", "latitude",
+            "longitude", "days"
+        ]
+
+        if any(field not in destination_data for field in required_fields):
+            return jsonify({
+                "status": "error",
+                "message": "Incomplete destination information"
+            }), 400
+
+        destination_airport = Airport(
+            destination_data["airport"],
+            destination_data["country"],
+            destination_data["latitude"],
+            destination_data["longitude"]
+        )
+
+        destination = {
+            "airport": destination_airport,
+            "days": destination_data["days"]
+        }
+
+        result = game.travel(destination)
+
+        return jsonify({
+            "status": "success",
+            "airport": result["airport"].name,
+            "country": result["airport"].country,
+            "latitude": result["airport"].latitude,
+            "longitude": result["airport"].longitude,
+            "days": result["days"],
+            "score": result["score"],
+            "event": result["event"]
+        })
 
 
 if __name__ == "__main__":
-    app.run(debug=True)
+
+    api = GameAPI()
+    api.app.run(debug=True)
