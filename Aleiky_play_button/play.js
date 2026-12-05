@@ -340,7 +340,9 @@ document.addEventListener("DOMContentLoaded", function () {
                 eventHTML = "<p>No event occurred.</p>";
             }
 
-            gameInfo.innerHTML = `
+
+            if (days > 0) {
+                gameInfo.innerHTML = `
                 <h2>You have arrived!</h2>
                 <p>Airport: ${currentAirport.airport}</p>
                 <p>Country: ${currentAirport.country}</p>
@@ -348,19 +350,33 @@ document.addEventListener("DOMContentLoaded", function () {
                 <p>Score: ${score}</p>
                 ${eventHTML}
             `;
+            }
 
             if (days <= 0) {
 
-                gameInfo.innerHTML += `
-                    <h2>😭 You Have Run Out of Days!</h2>
-                    <p>Final score: ${score}</p>
+                const carbon = data.carbon_footprint;
 
-                    <button id="play-again-btn">Play Again</button>
-                    <button id="main-menu-btn">Go Back to Main Menu</button>
-                `;
+                gameInfo.innerHTML = `
+                   <h2>😭 You Have Run Out of Days!</h2>
+                   <p>Final score: ${score}</p>
+
+                   <h2>Your Environmental Impact 🌍</h2>
+                   <p>Total distance travelled: ${carbon.total_distance_km} km</p>
+                   <p>Estimated flight CO₂ emissions: ${carbon.flight_co2_kg} kg</p>
+                  <p>Short flight travelled distance: ${carbon.short_flight_distance_km} km</p>
+                  <p>Train CO₂ emissions: ${carbon.train_co2_kg} kg</p>
+                  <p>Potential CO₂ savings: ${carbon.potential_co2_savings_kg} kg</p>
+                  <p>${carbon.message}</p>
+                  <p>${carbon.train_message}</p>
+
+                 <button id="play-again-btn">Play Again</button>
+                 <button id="main-menu-btn">Go Back to Main Menu</button>
+                 `;
 
                 localStorage.removeItem("game_id");
                 gameId = null;
+
+
 
                 document.getElementById("play-again-btn").addEventListener("click", function () {
                     gameInfo.innerHTML = "";
