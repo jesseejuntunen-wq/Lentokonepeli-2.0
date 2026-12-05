@@ -10,10 +10,44 @@
 
 <body>
 
-    <h1>Welcome to Lentokone-peli!</h1>
+    <h1>✈️ Welcome to Fly Game</h1>
 
 
-    <div id="continent-selection">
+    <div id="main-menu">
+
+        <h2>Choose how you want to play</h2>
+
+        <div class="menu-option">
+            <h3>Continue Previous Game</h3>
+
+            <p>
+                Continue your saved game from where you left off,
+                with your current airport, score, and remaining days.
+            </p>
+
+            <button id="continue-game-btn">
+                Continue Previous Game
+            </button>
+        </div>
+
+        <div class="menu-option">
+            <h3>Start a New Game</h3>
+
+            <p>
+                Start a fresh game, choose a continent,
+                and begin a new journey with 30 days and 0 points.
+            </p>
+
+            <button id="new-game-btn">
+                Start a New Game
+            </button>
+        </div>
+
+    </div>
+
+
+    <div id="continent-selection" style="display: none;">
+
         <h2>Choose your starting continent</h2>
 
         <button class="continent-btn" data-continent="EU">
@@ -35,13 +69,13 @@
         <button class="continent-btn" data-continent="AF">
             Africa
         </button>
+
     </div>
 
     <div id="game-info"></div>
 
-
-
     <script src="play.js"></script>
+
 </body>
 
 </html>
