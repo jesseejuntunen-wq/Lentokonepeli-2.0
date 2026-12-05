@@ -1,3 +1,4 @@
+
 console.log("Play page loaded!");
 
 document.addEventListener("DOMContentLoaded", function () {
@@ -6,6 +7,12 @@ document.addEventListener("DOMContentLoaded", function () {
     const gameInfo = document.querySelector("#game-info");
     const continentSelection = document.querySelector("#continent-selection");
     const mainMenu = document.querySelector("#main-menu");
+    const newGameBtn = document.querySelector("#new-game-btn");
+
+    newGameBtn.addEventListener("click", function () {
+        mainMenu.style.display = "none";
+        continentSelection.style.display = "block";
+    });
 
     let gameId = localStorage.getItem("game_id");
 
@@ -216,7 +223,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
                 document.getElementById("confirm-quit-btn").addEventListener("click", function () {
 
-                    window.location.href = "../sivisto.html";
+                    window.location.href = "../sivusto.html";
 
                 });
 
@@ -240,6 +247,8 @@ document.addEventListener("DOMContentLoaded", function () {
 
 
     async function travel(destination) {
+
+        const startAirport = currentAirport;
 
         try {
 
@@ -274,6 +283,10 @@ document.addEventListener("DOMContentLoaded", function () {
                 latitude: data.latitude,
                 longitude: data.longitude
             };
+
+            if (typeof drawFlightRoute === "function") {
+                drawFlightRoute(startAirport, currentAirport);
+            }
 
             days = data.days;
             score = data.score;
@@ -315,10 +328,23 @@ document.addEventListener("DOMContentLoaded", function () {
                 gameInfo.innerHTML += `
                     <h2>😭 You Have Run Out of Days!</h2>
                     <p>Final score: ${score}</p>
+
+                    <button id="play-again-btn">Play Again</button>
+                    <button id="main-menu-btn">Go Back to Main Menu</button>
                 `;
 
                 localStorage.removeItem("game_id");
                 gameId = null;
+
+                document.getElementById("play-again-btn").addEventListener("click", function () {
+                    gameInfo.innerHTML = "";
+                    mainMenu.style.display = "none";
+                    continentSelection.style.display = "block";
+                });
+
+                document.getElementById("main-menu-btn").addEventListener("click", function () {
+                    window.location.href = "http://127.0.0.1:5000/sivusto.html";
+                });
 
                 return;
             }
@@ -341,6 +367,10 @@ document.addEventListener("DOMContentLoaded", function () {
         button.addEventListener("click", async function () {
 
             const continent = button.dataset.continent;
+
+            if (typeof resetFlightMap === "function") {
+                resetFlightMap();
+            }
 
             try {
 
