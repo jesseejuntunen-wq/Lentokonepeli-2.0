@@ -1,7 +1,7 @@
 
 import uuid
 
-from flask import Flask, jsonify, request
+from flask import Flask, jsonify, request, send_file
 from flask_cors import CORS
 
 from game import Game
@@ -36,6 +36,19 @@ class GameAPI:
             "/api/resume",
             methods=["POST"]
         )(self.resume_game)
+
+        self.app.route(
+            "/sivusto.html",
+            methods=["GET"]
+        )(self.main_menu)
+
+    def main_menu(self):
+
+        from pathlib import Path
+
+        menu_path = Path(__file__).resolve().parent.parent / "sivusto.html"
+
+        return send_file(menu_path)
 
     def load_game(self, game_id):
 
