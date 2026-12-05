@@ -1,3 +1,5 @@
+--This save the player game_id (previus game) in case flask or connection restart
+
 CREATE TABLE games (
     game_id VARCHAR(36) PRIMARY KEY,
     continent VARCHAR(2) NOT NULL,
@@ -11,4 +13,31 @@ CREATE TABLE games (
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
         ON UPDATE CURRENT_TIMESTAMP
+
 );
+
+--Here translated the event names from Finnish to english so they can show in English in the web game. Both tables que be added in the same query
+
+USE flight_game;
+
+UPDATE tapahtumat
+SET nimi = CASE id
+    WHEN 1 THEN 'Small storm'
+    WHEN 2 THEN 'Bird strike'
+    WHEN 3 THEN 'Severe storm'
+    WHEN 4 THEN 'Low fuel'
+    WHEN 5 THEN 'Heavy turbulence'
+END
+WHERE id BETWEEN 1 AND 5;
+
+UPDATE pos_tapahtumat
+SET nimi = CASE id
+    WHEN 1 THEN 'Tailwind'
+    WHEN 2 THEN 'Direct route'
+    WHEN 3 THEN 'Good weather conditions'
+    WHEN 4 THEN 'Quick departure'
+    WHEN 5 THEN 'Low air traffic'
+    WHEN 6 THEN 'Quick turnaround'
+    WHEN 7 THEN 'Good weather'
+END
+WHERE id BETWEEN 1 AND 7;
