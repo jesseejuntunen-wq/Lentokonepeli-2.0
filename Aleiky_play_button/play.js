@@ -73,6 +73,27 @@ document.addEventListener("DOMContentLoaded", function () {
         `;
     }
 
+    function getWeatherDescription(weather) {
+        if (!weather) {
+            return "🌤️ Weather unavailable";
+        }
+
+        const code = weather.weather_code;
+
+        let description = "🌤️ Current weather";
+
+        if (code === 0) description = "☀️ Clear sky";
+        else if (code === 1 || code === 2) description = "🌤️ Partly cloudy";
+        else if (code === 3) description = "☁️ Cloudy";
+        else if (code >= 45 && code <= 48) description = "🌫️ Fog";
+        else if (code >= 51 && code <= 67) description = "🌧️ Rain";
+        else if (code >= 71 && code <= 77) description = "❄️ Snow";
+        else if (code >= 80 && code <= 82) description = "🌦️ Rain showers";
+        else if (code >= 95) description = "⛈️ Thunderstorm";
+
+        return `${description} · ${weather.temperature} °C`;
+    }
+
 
     async function resumeGame() {
 
@@ -179,8 +200,11 @@ document.addEventListener("DOMContentLoaded", function () {
                         <p>Country: ${choice.country}</p>
                         <p>Distance: ${choice.distance} km</p>
                         <p>Days: -${choice.days}</p>
+                        ${getWeatherDescription(choice.weather)}
                     </button>
                 `;
+
+
 
             });
 

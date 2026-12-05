@@ -6,6 +6,7 @@ from flask_cors import CORS
 
 from game import Game
 from airport import Airport
+from weather import get_weather
 
 
 class GameAPI:
@@ -209,13 +210,19 @@ class GameAPI:
 
             airport = choice["airport"]
 
+            weather = get_weather(
+                airport.latitude,
+                airport.longitude
+            )
+
             response_choices.append({
                 "airport": airport.name,
                 "country": airport.country,
                 "latitude": airport.latitude,
                 "longitude": airport.longitude,
                 "distance": choice["distance"],
-                "days": choice["days"]
+                "days": choice["days"],
+                "weather": weather
             })
 
         return jsonify({
