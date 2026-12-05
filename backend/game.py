@@ -13,6 +13,7 @@ class Game:
         self.score = 0
         self.game_id = None
         self.continent = None
+        self.flight_distances_km = []
 
     def start_game(self, continent, game_id):
         self.game_id = game_id
@@ -24,6 +25,7 @@ class Game:
 
         self.days = 30
         self.score = 0
+        self.flight_distances_km = []
 
         return self.current_airport
 
@@ -117,6 +119,12 @@ class Game:
         return choices
 
     def travel(self, destination):
+
+        distance = self.current_airport.calculate_distance(
+            destination["airport"]
+        )
+
+        self.flight_distances_km.append(distance)
 
         self.current_airport = destination["airport"]
 
