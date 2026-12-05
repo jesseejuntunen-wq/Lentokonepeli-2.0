@@ -7,7 +7,7 @@ from flask_cors import CORS
 from game import Game
 from airport import Airport
 from weather import get_weather
-from carbon_footprint import calculate_carbon_footprint
+from carbon_footprint import CarbonFootprint
 
 
 class GameAPI:
@@ -289,9 +289,8 @@ class GameAPI:
         }
 
         if result["days"] <= 0:
-            response["carbon_footprint"] = calculate_carbon_footprint(
-                game.flight_distances_km
-            )
+            carbon = CarbonFootprint(game.flight_distances_km)
+            response["carbon_footprint"] = carbon.calculate()
 
         return jsonify(response)
 
