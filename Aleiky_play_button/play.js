@@ -207,7 +207,7 @@ document.addEventListener("DOMContentLoaded", function () {
     }
 
 
-    async function loadChoices() {
+    async function loadChoices(arrivalHTML = null) {
 
         try {
 
@@ -263,7 +263,11 @@ document.addEventListener("DOMContentLoaded", function () {
                 </div>
             `;
 
-            gameInfo.innerHTML += choicesHTML;
+            if (arrivalHTML !== null) {
+                gameInfo.innerHTML = arrivalHTML + choicesHTML;
+            } else {
+                gameInfo.innerHTML += choicesHTML;
+            }
 
             const airportButtons = document.querySelectorAll(".airport-choice");
 
@@ -391,7 +395,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
 
             if (days > 0) {
-                gameInfo.innerHTML = `
+                const arrivalHTML = `
                 <h2>You have arrived!</h2>
                 <p>Airport: ${currentAirport.airport}</p>
                 <p>Country: ${currentAirport.country}</p>
@@ -399,6 +403,7 @@ document.addEventListener("DOMContentLoaded", function () {
                 <p>Score: ${score}</p>
                 ${eventHTML}
             `;
+                await loadChoices(arrivalHTML);
             }
 
             if (days <= 0) {
@@ -476,7 +481,7 @@ document.addEventListener("DOMContentLoaded", function () {
                 return;
             }
 
-            await loadChoices();
+
 
         } catch (error) {
 
