@@ -2,4 +2,4 @@ Flask # python -m pip install Flask
 Flask-Cors# python -m pip install Flask-Cors
 mysql-connector-python # python -m pip install mysql-connector-python
 geopy # python -m pip install geopy
-resquest # pip install requests
+resquest #python -m pip install requests
