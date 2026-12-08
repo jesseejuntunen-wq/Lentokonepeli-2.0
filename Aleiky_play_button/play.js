@@ -1,4 +1,3 @@
-
 console.log("Play page loaded!");
 
 document.addEventListener("DOMContentLoaded", function () {
@@ -8,6 +7,8 @@ document.addEventListener("DOMContentLoaded", function () {
     const continentSelection = document.querySelector("#continent-selection");
     const mainMenu = document.querySelector("#main-menu");
     const newGameBtn = document.querySelector("#new-game-btn");
+
+    const SCORE_KEY = "villapaitaScores";
 
     newGameBtn.addEventListener("click", function () {
         mainMenu.style.display = "none";
@@ -19,6 +20,56 @@ document.addEventListener("DOMContentLoaded", function () {
     let currentAirport = null;
     let days = 30;
     let score = 0;
+
+    function haeScores() {
+        return JSON.parse(localStorage.getItem(SCORE_KEY) || "[]");
+    }
+
+    function tallennaTulos(nimi, pisteet) {
+        const scores = haeScores();
+        const puhdasNimi = nimi.trim() || "Nimetön";
+        const lopullinenScore = Number(pisteet) || 0;
+
+        const vanha = scores.find(
+            t => t.nimi.toLowerCase() === puhdasNimi.toLowerCase()
+        );
+
+        if (vanha) {
+            vanha.pisteet = Math.max(vanha.pisteet, lopullinenScore);
+        } else {
+            scores.push({ nimi: puhdasNimi, pisteet: lopullinenScore });
+        }
+
+        scores.sort((a, b) => b.pisteet - a.pisteet);
+        localStorage.setItem(SCORE_KEY, JSON.stringify(scores));
+    }
+
+    function paivitaEndScoreboard() {
+        const scores = haeScores();
+        scores.sort((a, b) => b.pisteet - a.pisteet);
+
+        const pelaajatEl = document.getElementById("end-pelaajat");
+        const ennatysEl = document.getElementById("end-ennatys");
+        const listaEl = document.getElementById("end-lista");
+
+        if (!listaEl) return;
+
+        pelaajatEl.textContent = "Pelaajia: " + scores.length;
+        ennatysEl.textContent = "Ennätys: " + (scores[0]?.pisteet || 0);
+
+        listaEl.innerHTML = "";
+
+        if (scores.length === 0) {
+            listaEl.innerHTML = "<li>Ei vielä tuloksia</li>";
+            return;
+        }
+
+        scores.slice(0, 10).forEach(tulos => {
+            const kohta = document.createElement("li");
+            kohta.textContent = `${tulos.nimi} - ${tulos.pisteet} pistettä`;
+            listaEl.appendChild(kohta);
+        });
+    }
 
 
     function getDaysMessage() {
@@ -204,8 +255,6 @@ document.addEventListener("DOMContentLoaded", function () {
                     </button>
                 `;
 
-
-
             });
 
             choicesHTML += `
@@ -355,10 +404,26 @@ document.addEventListener("DOMContentLoaded", function () {
             if (days <= 0) {
 
                 const carbon = data.carbon_footprint;
+                const finalScore = score;
 
                 gameInfo.innerHTML = `
                    <h2>😭 You Have Run Out of Days!</h2>
-                   <p>Final score: ${score}</p>
+                   <p>Final score: ${finalScore}</p>
+
+                   <div id="end-scoreboard-section">
+                       <h2>🏆 Scoreboard</h2>
+                       <input type="text" id="scoreboard-name" placeholder="Syötä nimesi" maxlength="25" />
+                       <button id="save-score-btn" type="button">Tallenna tulos</button>
+                       <p id="scoreboard-msg"></p>
+
+                       <h3>Tilastot</h3>
+                       <p id="end-pelaajat">Pelaajia: 0</p>
+                       <p id="end-ennatys">Ennätys: 0</p>
+
+                       <h3>TOP 10</h3>
+                       <ol id="end-lista"></ol>
+                       <button id="end-tyhjenna" type="button">Tyhjennä pisteet</button>
+                   </div>
 
                    <h2>Your Environmental Impact 🌍</h2>
                    <p>Total distance travelled: ${carbon.total_distance_km} km</p>
@@ -376,7 +441,27 @@ document.addEventListener("DOMContentLoaded", function () {
                 localStorage.removeItem("game_id");
                 gameId = null;
 
+                paivitaEndScoreboard();
 
+                document.getElementById("save-score-btn").addEventListener("click", function () {
+                    const nameInput = document.getElementById("scoreboard-name");
+                    const msgEl = document.getElementById("scoreboard-msg");
+                    const saveBtn = document.getElementById("save-score-btn");
+
+                    tallennaTulos(nameInput.value, finalScore);
+                    paivitaEndScoreboard();
+
+                    msgEl.textContent = `Tallennettu ${finalScore} pistettä!`;
+                    nameInput.disabled = true;
+                    saveBtn.disabled = true;
+                });
+
+                document.getElementById("end-tyhjenna").addEventListener("click", function () {
+                    if (confirm("Poistetaanko kaikki pisteet?")) {
+                        localStorage.removeItem(SCORE_KEY);
+                        paivitaEndScoreboard();
+                    }
+                });
 
                 document.getElementById("play-again-btn").addEventListener("click", function () {
                     gameInfo.innerHTML = "";
@@ -387,10 +472,8 @@ document.addEventListener("DOMContentLoaded", function () {
                 document.getElementById("main-menu-btn").addEventListener("click", function () {
                     window.location.href = "http://127.0.0.1:5000/sivusto.html";
                 });
-                
 
                 return;
-                
             }
 
             await loadChoices();
