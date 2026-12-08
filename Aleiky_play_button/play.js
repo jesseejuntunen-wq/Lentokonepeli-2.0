@@ -470,7 +470,7 @@ document.addEventListener("DOMContentLoaded", function () {
                 });
 
                 document.getElementById("main-menu-btn").addEventListener("click", function () {
-                    window.location.href = "http://127.0.0.1:5000/sivusto.html";
+                    window.location.href = "../sivusto.html";
                 });
 
                 return;
