@@ -1,4 +1,9 @@
 document.getElementById("play")?.addEventListener("click", () => { window.location.href = "Aleiky_play_button/play.html"; });
+document.getElementById("pisteet").addEventListener("click", function () {
+    window.location.href = "jessen säätäminen/scoreboard.html";
+});
+
+
 document.addEventListener("DOMContentLoaded", () => {
     const ohjeetNappi = document.getElementById("ohjeet");
     const suljeOhjeetNappi = document.getElementById("sulje_ohjeet");
