@@ -30,14 +30,14 @@ h1 {
 
 body {
     font-family: Arial, sans-serif;
-    background: #f20000;
+    background: #008493;
     color: white;
     text-align: center;
     padding: 20px;
 }
 
 h1 {
-    color: gold;
+    color: rgb(255, 5, 117);
     font-size: 36px;
 }
 
