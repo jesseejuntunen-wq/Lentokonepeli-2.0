@@ -5,3 +5,12 @@
   margin: 0 auto;
   overflow: hidden;   
 }
+
+
+:root {
+    --background-color: rgb(130, 164, 212);
+}
+
+body {
+    background-color: var(--background-color);
+}
