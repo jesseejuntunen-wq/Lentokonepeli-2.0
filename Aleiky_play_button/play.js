@@ -54,8 +54,8 @@ document.addEventListener("DOMContentLoaded", function () {
 
         if (!listaEl) return;
 
-        pelaajatEl.textContent = "Pelaajia: " + scores.length;
-        ennatysEl.textContent = "Ennätys: " + (scores[0]?.pisteet || 0);
+        pelaajatEl.textContent = "Players: " + scores.length;
+        ennatysEl.textContent = "Highscore: " + (scores[0]?.pisteet || 0);
 
         listaEl.innerHTML = "";
 
