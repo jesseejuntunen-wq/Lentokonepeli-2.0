@@ -141,3 +141,31 @@ ol li::marker {
     color: #426575;
     font-weight: bold;
 }
+
+body::before {
+    content: "";
+    position: fixed;
+    top: 10px;
+    right: 20px;
+    width: 380px;
+    height: 280px;
+    background-image: url("../img/images.jpg");
+    background-size: contain;
+    background-repeat: no-repeat;
+    background-position: center;
+    z-index: -1;
+}
+
+body::after {
+    content: "";
+    position: fixed;
+    top: 10px;
+    left: 20px;
+    width: 380px;
+    height: 280px;
+    background-image: url("../img/images.jpg");
+    background-size: contain;
+    background-repeat: no-repeat;
+    background-position: center;
+    z-index: -1;
+}
