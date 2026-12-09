@@ -19,10 +19,23 @@ h1 {
   gap: 30px;
 }
  .menu_laatikko {
-  background-color: orangered;
-  border: 4px solid purple;
+  background-color: rgb(58, 78, 230);
+  border: 4px solid rgb(60, 34, 44);
   border-radius: 12px;
   padding: 80px 32px;
-  width: fit-content;
+  width: 7.5cm;
     
+ }
+ #tausta-kuva{
+  width: 100%;
+  height: 100vh;
+  background-size: cover;
+  background-position: center;
+ }
+ .napit button{
+  border-radius: 4px;
+  border-color: rgba(64, 110, 211, 0.747);
+  cursor: pointer;
+  padding: 6px 12px;
+  background-color: rgba(101, 181, 235, 0.733);
  }
