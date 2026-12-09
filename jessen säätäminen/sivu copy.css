@@ -1,36 +1,39 @@
 body {
-  margin: 0;
-  min-height: 100vh;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  align-items: center;
-  gap: 20px;
-  background-color: pink;
+    margin: 0;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    gap: 20px;
+    background-color: pink;
 }
+
 h1 {
     font-family: 'Franklin Gothic Medium', 'Arial Narrow', Arial, sans-serif;
     font-size: 55px;
     padding-left: 0px;
 }
-.napit { 
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 30px;
+
+.napit {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 30px;
 }
- .menu_laatikko {
-  background-color: orangered;
-  border: 4px solid purple;
-  border-radius: 12px;
-  padding: 80px 32px;
-  width: fit-content;
-    
- }
+
+.menu_laatikko {
+    background-color: orangered;
+    border: 4px solid purple;
+    border-radius: 12px;
+    padding: 80px 32px;
+    width: fit-content;
+
+}
 
 body {
     font-family: Arial, sans-serif;
-    background: #008493;
+    background: #BFE8E8;
     color: white;
     text-align: center;
     padding: 20px;
@@ -67,4 +70,74 @@ button {
 
 button:hover {
     background: orange;
+}
+
+
+h1 {
+    font-size: 55px;
+    text-shadow: 2px 3px 5px rgba(0, 0, 0, 0.3);
+}
+
+h2 {
+    font-size: 32px;
+}
+
+#pelaajat,
+#ennatys {
+    font-size: 23px;
+    font-weight: bold;
+}
+
+
+#lista li {
+    background: linear-gradient(135deg, #16a0ad, #005f73);
+    color: white;
+    padding: 18px 25px;
+    margin: 14px 0;
+    border-radius: 14px;
+    font-size: 22px;
+    box-shadow: 0 5px 10px rgba(0, 0, 0, 0.25);
+    transition: all 0.3s ease;
+}
+
+#lista li:hover {
+    transform: translateY(-5px) scale(1.03);
+    background: linear-gradient(135deg, #ff69b4, #ff1493);
+    box-shadow: 0 8px 18px rgba(0, 0, 0, 0.35);
+}
+
+button {
+    padding: 16px 30px;
+    font-size: 20px;
+    font-weight: bold;
+    border-radius: 12px;
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.25);
+    transition: all 0.3s ease;
+}
+
+button:hover {
+    transform: translateY(-4px) scale(1.05);
+    background: #ff69b4;
+    color: white;
+    box-shadow: 0 8px 15px rgba(0, 0, 0, 0.3);
+}
+
+h2,
+#pelaajat,
+#ennatys {
+    color: #426575;
+    text-shadow: 1px 1px 2px rgba(255, 255, 255, 0.4);
+}
+
+h1 {
+    color: #e84393;
+}
+
+ol {
+    color: #426575;
+}
+
+ol li::marker {
+    color: #426575;
+    font-weight: bold;
 }

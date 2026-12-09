@@ -1,16 +1,332 @@
-#map {
- width: 100%;
-  max-width: 1000px;
-  height: 460px;
-  margin: 0 auto;
-  overflow: hidden;   
-}
-
-
 :root {
-    --background-color: rgb(130, 164, 212);
+    --background-color: #DCEAF7;
 }
 
 body {
     background-color: var(--background-color);
+    font-family: "Segoe UI", Arial, sans-serif;
+    color: #34495E;
+}
+
+
+h1 {
+    font-family: "Segoe UI", Arial, sans-serif;
+    color: #234D70;
+    font-size: 34px;
+    font-weight: 800;
+    text-align: center;
+    margin-bottom: 30px;
+    text-shadow: 1px 2px 3px rgba(35, 77, 112, 0.1);
+}
+
+h2 {
+    font-family: "Segoe UI", Arial, sans-serif;
+    color: #35658B;
+    font-size: 25px;
+    font-weight: 700;
+    text-align: center;
+    margin-bottom: 25px;
+}
+
+
+#main-menu {
+    text-align: center;
+    margin: 25px auto;
+}
+
+
+#continent-selection {
+    text-align: center;
+    margin: 25px auto;
+    padding: 20px;
+    max-width: 800px;
+}
+
+#continent-selection h2 {
+    margin-bottom: 20px;
+}
+
+
+.continent-btn {
+    background: #FFFFFF;
+    color: #285578;
+    border: 2px solid #C5D9EC;
+    border-radius: 8px;
+    padding: 10px 20px;
+    font-family: "Segoe UI", Arial, sans-serif;
+    font-size: 15px;
+    font-weight: 600;
+    margin: 6px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+.continent-btn:hover {
+    background: #D1E5F6;
+    border-color: #5B9ACB;
+    color: #17466D;
+    transform: translateY(-4px) scale(1.05);
+    box-shadow: 0 6px 12px rgba(52, 110, 160, 0.2);
+}
+
+
+#map {
+    width: 100%;
+    max-width: 1000px;
+    height: 460px;
+    margin: 0 auto;
+    overflow: hidden;
+}
+
+
+
+.airport-choice {
+    font-family: "Segoe UI", Arial, sans-serif;
+    background: #FFFFFF;
+    color: #34495E;
+    border: 2px solid #C5D9EC;
+    border-radius: 12px;
+    transition: all 0.3s ease;
+}
+
+.airport-choice h3 {
+    color: #1673B8;
+    font-size: 19px;
+    font-weight: 700;
+}
+
+.airport-choice p {
+    color: #34495E;
+    font-size: 15px;
+}
+
+.airport-choice:hover {
+    border-color: #3498DB;
+    background: #FFFFFF;
+    transform: translateY(-8px) scale(1.04);
+    box-shadow: 0 12px 25px rgba(52, 110, 160, 0.3);
+    cursor: pointer;
+}
+
+
+#quit-game-btn {
+    background: #FFFFFF;
+    color: #285578;
+    border: 2px solid #C5D9EC;
+    border-radius: 8px;
+    padding: 10px 22px;
+    font-family: "Segoe UI", Arial, sans-serif;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+#quit-game-btn:hover {
+    background: #D1E5F6;
+    border-color: #5B9ACB;
+    transform: translateY(-4px) scale(1.05);
+    box-shadow: 0 6px 12px rgba(52, 110, 160, 0.2);
+}
+
+
+#quit-confirmation {
+    background: #EDF4FB;
+    border: 2px solid #C5D9EC;
+    border-radius: 12px;
+    padding: 20px;
+    margin: 25px auto;
+    max-width: 500px;
+    text-align: center;
+}
+
+
+#confirm-quit-btn,
+#continue-playing-btn {
+    background: #FFFFFF;
+    color: #285578;
+    border: 2px solid #C5D9EC;
+    border-radius: 8px;
+    padding: 10px 20px;
+    font-family: "Segoe UI", Arial, sans-serif;
+    font-size: 15px;
+    font-weight: 600;
+    margin: 8px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+#confirm-quit-btn:hover,
+#continue-playing-btn:hover {
+    background: #D1E5F6;
+    border-color: #5B9ACB;
+    transform: translateY(-4px) scale(1.05);
+    box-shadow: 0 6px 12px rgba(52, 110, 160, 0.2);
+}
+
+/* Main Menu */
+
+#main-menu {
+    max-width: 850px;
+    margin: 35px auto;
+    text-align: center;
+    font-family: "Segoe UI", Arial, sans-serif;
+}
+
+#main-menu h2 {
+    color: #35658B;
+    font-size: 28px;
+    margin-bottom: 30px;
+}
+
+/* Menu Option Cards */
+
+.menu-option {
+    background: #FFFFFF;
+    border: 2px solid #C5D9EC;
+    border-radius: 15px;
+    padding: 20px;
+    margin: 20px auto;
+    max-width: 650px;
+    transition: all 0.3s ease;
+}
+
+.menu-option h3 {
+    color: #2673A8;
+    font-size: 20px;
+    margin-bottom: 12px;
+}
+
+.menu-option p {
+    color: #526579;
+    font-size: 15px;
+    line-height: 1.6;
+}
+
+
+.menu-option:hover {
+    transform: translateY(-5px);
+    border-color: #6CA6D9;
+    box-shadow: 0 10px 22px rgba(52, 110, 160, 0.18);
+}
+
+
+.menu-option h3 {
+    color: #234D70;
+    font-size: 23px;
+    font-weight: 700;
+    margin-bottom: 15px;
+}
+
+.menu-option p {
+    color: #263D52;
+    font-size: 17px;
+    line-height: 1.7;
+}
+
+#continue-game-btn,
+#new-game-btn {
+    background: #DCEAF7;
+    color: #234D70;
+    border: 2px solid #A9C7E0;
+    border-radius: 8px;
+    padding: 12px 26px;
+    font-family: "Segoe UI", Arial, sans-serif;
+    font-size: 16px;
+    font-weight: 700;
+    margin-top: 12px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+.airport-choice p {
+    font-size: 17px;
+    color: #40566D;
+    margin: 12px 0;
+    line-height: 1.6;
+}
+
+.airport-choice p strong {
+    color: #173F63;
+    font-weight: 750;
+}
+
+.airport-choice p:last-of-type {
+    background: rgba(215, 235, 250, 0.8);
+    border-radius: 10px;
+    padding: 10px;
+    color: #355875;
+    font-size: 15px;
+    font-weight: 600;
+    margin-top: 15px;
+}
+
+#game-info p {
+    font-size: 17px;
+    color: #40566D;
+    margin: 14px 0;
+    line-height: 1.6;
+}
+
+#game-info h2 {
+    color: #173F63;
+    font-size: 25px;
+    font-weight: 800;
+}
+
+#game-info h3 {
+    color: #173F63;
+    font-size: 21px;
+    font-weight: 800;
+    margin-top: 20px;
+}
+
+#game-info p[style*="green"] {
+    background: #E1F5E5;
+    color: #18763A !important;
+    padding: 10px;
+    border-radius: 8px;
+    font-weight: 700;
+}
+
+#game-info p[style*="red"] {
+    background: #FCE4E4;
+    color: #B52B2B !important;
+    padding: 10px;
+    border-radius: 8px;
+    font-weight: 700;
+}
+
+#game-info .points-change {
+    font-size: 22px;
+    font-weight: 800;
+    color: #173F63;
+    margin-top: 18px;
+}
+
+#game-info p {
+    font-size: 20px;
+    color: #40566D;
+    margin: 16px 0;
+    line-height: 1.8;
+}
+
+#game-info p strong {
+    color: #173F63;
+    font-weight: 800;
+    font-size: 21px;
+}
+
+#game-info h2 {
+    font-size: 30px;
+    color: #173F63;
+    font-weight: 800;
+    margin-bottom: 25px;
+}
+
+.airport-choice .weather-info {
+    font-size: 22px;
+    font-weight: bold;
+    color: #17466D;
+    margin-top: 15px;
 }

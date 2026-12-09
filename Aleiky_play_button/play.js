@@ -7,6 +7,10 @@ document.addEventListener("DOMContentLoaded", function () {
     const continentSelection = document.querySelector("#continent-selection");
     const mainMenu = document.querySelector("#main-menu");
     const newGameBtn = document.querySelector("#new-game-btn");
+    const continueGameBtn = document.getElementById("continue-game-btn");
+    continueGameBtn.addEventListener("click", function () {
+        resumeGame();
+    });
 
     const SCORE_KEY = "villapaitaScores";
 
@@ -117,11 +121,11 @@ document.addEventListener("DOMContentLoaded", function () {
 
         gameInfo.innerHTML = `
             <h2>Game resumed!</h2>
-            <p>Airport: ${currentAirport.airport}</p>
-            <p>Country: ${currentAirport.country}</p>
-            <p>Days remaining: ${days}</p>
-            <p>Score: ${score}</p>
-        `;
+           <p><strong>Airport:</strong> ${currentAirport.airport}</p>
+           <p><strong>Country:</strong> ${currentAirport.country}</p>
+           <p><strong>Days remaining:</strong> ${days}</p>
+           <p><strong>Score:</strong> ${score}</p>
+`;
     }
 
     function getWeatherDescription(weather) {
@@ -142,7 +146,7 @@ document.addEventListener("DOMContentLoaded", function () {
         else if (code >= 80 && code <= 82) description = "🌦️ Rain showers";
         else if (code >= 95) description = "⛈️ Thunderstorm";
 
-        return `${description} · ${weather.temperature} °C`;
+        return `<p class="weather-info">${description} · ${weather.temperature} °C</p>`;
     }
 
 
@@ -247,10 +251,10 @@ document.addEventListener("DOMContentLoaded", function () {
                 choicesHTML += `
                     <button class="airport-choice" data-index="${index}">
                         <h3>✈️ Destination ${index + 1}</h3>
-                        <p>Airport: ${choice.airport}</p>
-                        <p>Country: ${choice.country}</p>
-                        <p>Distance: ${choice.distance} km</p>
-                        <p>Days: -${choice.days}</p>
+                       <p><strong>Airport:</strong> ${choice.airport}</p>
+                       <p><strong>Country:</strong> ${choice.country}</p>
+                        <p><strong>Distance:</strong> ${choice.distance} km</p>
+                       <p><strong>Days:</strong> -${choice.days}</p>
                         ${getWeatherDescription(choice.weather)}
                     </button>
                 `;
@@ -385,7 +389,7 @@ document.addEventListener("DOMContentLoaded", function () {
                         : "Negative event"
                     }
                     </p>
-                    <p>Points change: ${data.event.score_change}</p>
+                    <p class="points-change">Points change: ${data.event.score_change}</p>
                 `;
 
             } else {
@@ -397,10 +401,10 @@ document.addEventListener("DOMContentLoaded", function () {
             if (days > 0) {
                 const arrivalHTML = `
                 <h2>You have arrived!</h2>
-                <p>Airport: ${currentAirport.airport}</p>
-                <p>Country: ${currentAirport.country}</p>
-                <p>Days remaining: ${days}</p>
-                <p>Score: ${score}</p>
+                <p><strong>Airport:</strong> ${currentAirport.airport}</p>
+                <p><strong>Country:</strong> ${currentAirport.country}</p>
+                <p><strong>Days remaining:</strong> ${days}</p>
+                <p><strong>Score:</strong> ${score}</p>
                 ${eventHTML}
             `;
                 await loadChoices(arrivalHTML);
@@ -410,6 +414,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
                 const carbon = data.carbon_footprint;
                 const finalScore = score;
+                const hasCarbon = carbon !== null && carbon !== undefined;
 
                 gameInfo.innerHTML = `
                    <h2>😭 You Have Run Out of Days!</h2>
@@ -430,6 +435,7 @@ document.addEventListener("DOMContentLoaded", function () {
                        <button id="end-tyhjenna" type="button">Clear score</button>
                    </div>
 
+                   ${hasCarbon ? `
                    <h2>Your Environmental Impact 🌍</h2>
                    <p>Total distance travelled: ${carbon.total_distance_km} km</p>
                    <p>Estimated flight CO₂ emissions: ${carbon.flight_co2_kg} kg</p>
@@ -438,6 +444,10 @@ document.addEventListener("DOMContentLoaded", function () {
                   <p>Potential CO₂ savings: ${carbon.potential_co2_savings_kg} kg</p>
                   <p>${carbon.message}</p>
                   <p>${carbon.train_message}</p>
+                  ` : `
+                <h2>Your Environmental Impact 🌍</h2>
+                <p>Environmental data is temporarily unavailable.</p>
+                `}
 
                  <button id="play-again-btn">Play Again</button>
                  <button id="main-menu-btn">Go Back to Main Menu</button>
@@ -569,6 +579,12 @@ document.addEventListener("DOMContentLoaded", function () {
     });
 
 
-    resumeGame();
+    if (gameId) {
+        mainMenu.style.display = "block";
+        continentSelection.style.display = "none";
+    } else {
+        mainMenu.style.display = "none";
+        continentSelection.style.display = "block";
+    }
 
 });

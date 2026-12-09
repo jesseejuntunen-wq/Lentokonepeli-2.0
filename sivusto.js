@@ -21,3 +21,23 @@ document.addEventListener("DOMContentLoaded", () => {
         });
     }
 });
+
+document.addEventListener("DOMContentLoaded", () => {
+    const ohjeetNappi = document.getElementById("ohjeet");
+    const suljeOhjeetNappi = document.getElementById("sulje_ohjeet");
+    const ohjeetLaatikko = document.getElementById("ohjeet_laatikko");
+    const menuLaatikko = document.querySelector(".menu_laatikko");
+    const otsikko = document.querySelector("h1");
+
+    ohjeetNappi.addEventListener("click", () => {
+        menuLaatikko.style.display = "none";
+        otsikko.style.display = "none";
+        ohjeetLaatikko.style.display = "block";
+    });
+
+    suljeOhjeetNappi.addEventListener("click", () => {
+        ohjeetLaatikko.style.display = "none";
+        menuLaatikko.style.display = "flex";
+        otsikko.style.display = "block";
+    });
+});

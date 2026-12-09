@@ -289,8 +289,19 @@ class GameAPI:
         }
 
         if result["days"] <= 0:
-            carbon = CarbonFootprint(game.flight_distances_km)
-            response["carbon_footprint"] = carbon.calculate()
+            try:
+                carbon = CarbonFootprint(game.flight_distances_km)
+                carbon_data = carbon.calculate()
+
+                if carbon_data:
+                    response["carbon_footprint"] = carbon_data
+
+                else:
+                    response["carbon_footprint"] = None
+
+            except Exception as error:
+                print("Carbon footprint calculation failed:", error)
+                response["carbon_footprint"] = None
 
         return jsonify(response)
 

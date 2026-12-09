@@ -41,3 +41,5 @@ SET nimi = CASE id
     WHEN 7 THEN 'Good weather'
 END
 WHERE id BETWEEN 1 AND 7;
+
+
