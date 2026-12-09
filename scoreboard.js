@@ -38,7 +38,7 @@ function paivitaScoreboard() {
         ? jarjestetty
             .map((tulos, i) => `<li>${i + 1}. ${tulos.nimi} - ${tulos.pisteet}</li>`)
             .join("")
-        : "<li>Ei vielä tuloksia</li>";
+        : "<li>No scores yet</li>";
 }
 
 tyhjennaNappi.addEventListener("click", function () {

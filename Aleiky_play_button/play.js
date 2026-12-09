@@ -60,7 +60,7 @@ document.addEventListener("DOMContentLoaded", function () {
         listaEl.innerHTML = "";
 
         if (scores.length === 0) {
-            listaEl.innerHTML = "<li>Ei vielä tuloksia</li>";
+            listaEl.innerHTML = "<li>No scores yet</li>";
             return;
         }
 
@@ -417,17 +417,17 @@ document.addEventListener("DOMContentLoaded", function () {
 
                    <div id="end-scoreboard-section">
                        <h2>🏆 Scoreboard</h2>
-                       <input type="text" id="scoreboard-name" placeholder="Syötä nimesi" maxlength="25" />
-                       <button id="save-score-btn" type="button">Tallenna tulos</button>
+                       <input type="text" id="scoreboard-name" placeholder="Enter your name" maxlength="25" />
+                       <button id="save-score-btn" type="button">Save your score</button>
                        <p id="scoreboard-msg"></p>
 
-                       <h3>Tilastot</h3>
-                       <p id="end-pelaajat">Pelaajia: 0</p>
-                       <p id="end-ennatys">Ennätys: 0</p>
+                       <h3>Scores</h3>
+                       <p id="end-pelaajat">Players: 0</p>
+                       <p id="end-ennatys">Highscore: 0</p>
 
                        <h3>TOP 10</h3>
                        <ol id="end-lista"></ol>
-                       <button id="end-tyhjenna" type="button">Tyhjennä pisteet</button>
+                       <button id="end-tyhjenna" type="button">Clear score</button>
                    </div>
 
                    <h2>Your Environmental Impact 🌍</h2>
